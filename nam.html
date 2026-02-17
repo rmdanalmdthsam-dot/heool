@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة أسماء رمضان - الثانوية العامة</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Login Styles */
+        #login-container {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 1.5rem; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #2980b9; }
+
+        /* Dashboard Styles */
+        #dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: auto;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            background: #e74c3c;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .subject-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .subject-card h3 { margin: 0; color: var(--primary); }
+
+        /* Notes Section */
+        #notes-area {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            resize: none;
+        }
+
+        .error { color: #e74c3c; font-size: 0.9rem; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Login Page -->
+    <div id="login-container">
+        <h1>مرحباً بك</h1>
+        <input type="password" id="password" placeholder="أدخل كلمة السر">
+        <button onclick="login()">دخول</button>
+        <div id="login-error" class="error">كلمة السر غير صحيحة!</div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard">
+        <div class="header">
+            <button class="logout-btn" onclick="logout()">خروج</button>
+            <h2>منهج الثالث الثانوي - أسماء رمضان</h2>
+        </div>
+
+        <div id="subjects-list" class="subjects-grid">
+            <!-- Subjects will be injected here -->
+        </div>
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="https://moe.gov.eg/ar/elearning-portal/" target="_blank" style="display: inline-block; padding: 10px 20px; background: #27ae60; color: white; text-decoration: none; border-radius: 8px;">بوابة المناهج التعليمية الرسمية (وزارة التربية والتعليم)</a>
+        </div>
+
+        <div id="notes-area">
+            <h3 id="current-subject-name"></h3>
+            <p>سجل ملاحظاتك وتقدمك هنا (يتم الحفظ تلقائياً):</p>
+            <textarea id="subject-notes" oninput="saveNotes()" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+            <button onclick="hideNotes()">عودة للمواد</button>
+        </div>
+    </div>
+
+    <script>
+        const ACCESS_CODE = "123456789";
+        const subjects = [
+            "اللغة العربية", "اللغة الإنجليزية", "اللغة الثانية", 
+            "الكيمياء", "الفيزياء", "الأحياء", "الجيولوجيا",
+            "الرياضيات البحته", "الرياضيات التطبيقية",
+            "التاريخ", "الجغرافيا", "الفلسفة", "علم النفس"
+        ];
+
+        let currentSubject = "";
+
+        function login() {
+            const pass = document.getElementById('password').value;
+            if (pass === ACCESS_CODE) {
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.body.style.alignItems = 'flex-start';
+                renderSubjects();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function renderSubjects() {
+            const list = document.getElementById('subjects-list');
+            list.innerHTML = '';
+            subjects.forEach(sub => {
+                const card = document.createElement('div');
+                card.className = 'subject-card';
+                card.innerHTML = `<h3>${sub}</h3>`;
+                card.onclick = () => showNotes(sub);
+                list.appendChild(card);
+            });
+        }
+
+        function showNotes(subject) {
+            currentSubject = subject;
+            document.getElementById('subjects-list').style.display = 'none';
+            document.getElementById('notes-area').style.display = 'block';
+            document.getElementById('current-subject-name').innerText = subject;
+            
+            // Load saved notes
+            const saved = localStorage.getItem('notes_' + subject) || "";
+            document.getElementById('subject-notes').value = saved;
+        }
+
+        function hideNotes() {
+            document.getElementById('subjects-list').style.display = 'grid';
+            document.getElementById('notes-area').style.display = 'none';
+        }
+
+        function saveNotes() {
+            const text = document.getElementById('subject-notes').value;
+            localStorage.setItem('notes_' + currentSubject, text);
+        }
+
+        // Handle Enter key on login
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
